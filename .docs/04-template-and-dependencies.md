@@ -24,7 +24,7 @@
 1. 修改 Cargo.toml 的 `package.name` 与 `package.default-run`。
 2. 同步 `src/`、`tests/` 和保留的 `examples/` 中的 `bevy_gas_template` crate 导入，以及 README、AGENTS、`.docs/` 和
    `.agents/skills/` 中的项目名称与上下文。依赖库的 `bevy_gas` 名称保持不变。
-3. 导表程序的 `gas-config` 名称由 export.ps1 使用，改游戏名时保留该名称。
+3. 导表程序的 `gas-config` 名称由 export.py 使用，改游戏名时保留该名称。
 4. 运行 `cargo check` 让 Cargo 更新包名对应的 Cargo.lock，并提交更新后的锁文件；不要手改锁文件。
    然后执行下面的首次运行流程与回归检查。
 
@@ -66,13 +66,11 @@ GAS 的生命周期 Observer 已适配 `On<Discard<T>>`，旧的 `On<Discard, T>
 
 ## 首次工具准备与运行
 
-当前固定 Luban 安装与导表流程支持 Windows x64，需要 Rust 1.97.1+（edition 2024）工具链、Git、
-PowerShell 7.2+、系统 Microsoft.NETCore.App 8.0.0+ 正式版，以及 PATH 中的 7z.exe 或 7za.exe。
-其他平台尚未配置对应的工具安装与导表流程。首次需要网络获取固定版本工具和锁定的 Cargo 依赖。
+准备 Rust 1.97.1+（edition 2024）、本机 Bevy 开发依赖和 Git。配置制作另需 Python 3.11+、系统 `Microsoft.NETCore.App` 8.0.0+ 正式版，以及 PATH 中的 `7zz`、`7z` 或 `7za`。首次安装会下载固定版本 Luban 工具和锁定的 Cargo 依赖。
 
 先确认 ../bevy_gas/Cargo.toml 存在，在克隆后的模板或新游戏根目录运行基础程序：
 
-```powershell
+```sh
 cargo fetch --locked
 cargo run
 ```
@@ -80,11 +78,11 @@ cargo run
 基础程序不读取配置，默认打开空窗口；自己的玩法从 `src/game/plugin.rs` 开始。可删除整个
 examples，基础运行与测试仍独立，详见 [09 — 从模板开始新游戏](09-starting-a-game.md)。
 
-需要配置演示或修改表格时，再准备 Luban 并导表：
+需要配置演示或修改表格时，再准备 Luban 并导表。Windows 使用下面的 `python` 命令，Linux 和 macOS 对应使用 `python3`。
 
-```powershell
-pwsh -NoProfile -File tools/luban/setup.ps1
-pwsh -NoProfile -File config/export.ps1
+```sh
+python tools/luban/setup.py
+python config/export.py
 cargo run --example configured_game
 ```
 
@@ -93,7 +91,7 @@ Cargo 直接构建 path 指向的本地库；cargo fetch 只负责缓存其他�
 缓存位于 `tools/luban/.cache/`。导表校验使用独立 `target/config-export/`，发布
 `config/generated/` 和 `assets/config/`。所有配置、工具及脚本均由新游戏拥有。
 
-日常仅改表时重新执行 export.ps1，再运行自己的游戏加载流程；保留演示时可用 `cargo run --example configured_game -- --headless` 验收。完整检查命令见项目 README。
+日常仅改表时重新执行 export.py，再运行自己的游戏加载流程；保留演示时可用 `cargo run --example configured_game -- --headless` 验收。完整检查命令见项目 README。
 导表采用 offline/locked 构建，依赖未缓存时应先完成 `cargo fetch --locked`。
 
 ## 窗口与无窗口依赖
@@ -102,7 +100,7 @@ Cargo 直接构建 path 指向的本地库；cargo fetch 只负责缓存其他�
 基础依赖只保留 ECS、数学、Transform、时间和日志等能力，位置插值在无窗口构建中仍可使用。
 基础启动器有窗口时默认打开空窗口，无窗口 feature 时自动持续无窗口运行：
 
-```powershell
+```sh
 cargo run -- --headless --ticks 3
 cargo run --no-default-features -- --ticks 3
 cargo run --no-default-features --features config-validation -- --ticks 3
@@ -125,7 +123,7 @@ run_windowed 导出已移除。示例通过 example 运行，自己的游戏使�
 不需要先提交或推送。当前本地 GAS 已移除配置层，模板使用自己的 bevy_gas_template::config，
 Excel、生成类型、Luban 工具和配置包始终由游戏维护。
 
-export.ps1 通过 Cargo metadata 读取本地库路径，只在暂存 Cargo.toml 中把 path 转成绝对路径，
+export.py 通过 Cargo metadata 读取本地库路径，只在暂存 Cargo.toml 中把 path 转成绝对路径，
 根清单保持相对路径，不复制 GAS 源码。当前导表脚本支持 bevy_gas 作为唯一的本地 path 依赖。
 Cargo.lock 不记录本地库的源码提交，团队需要自行约定使用的库版本。
 

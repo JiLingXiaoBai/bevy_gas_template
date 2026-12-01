@@ -17,7 +17,7 @@ fn missing_configuration_explains_how_to_export_game_data() {
     let missing = default_config_directory().join("nonexistent-laser-test-data");
     let error = run_headless(&missing).expect_err("missing game data must be reported");
     let message = error.to_string();
-    assert!(message.contains("config/export.ps1"));
+    assert!(message.contains("config/export.py"));
     assert!(message.contains("--config <directory>"));
 }
 

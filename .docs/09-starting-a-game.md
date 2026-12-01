@@ -4,7 +4,7 @@
 
 准备与游戏目录同级的 `bevy_gas`，保留 Cargo.toml 的默认 path 依赖。在仓库根目录执行：
 
-```powershell
+```sh
 cargo fetch --locked
 cargo run
 ```
@@ -13,7 +13,7 @@ cargo run
 
 共享模拟默认 20 Hz、固定随机种子。基础启动器支持：
 
-```powershell
+```sh
 cargo run -- --headless
 cargo run -- --headless --ticks 120 --tick-hz 60 --seed 42
 cargo run --no-default-features -- --ticks 20
@@ -84,12 +84,12 @@ RTS 的选择与移动、MOBA 的阵营和技能输入、ACT 的蓄力和攻击�
 
 `application::default_config_directory()` 只提供默认路径，不主动读文件；`GameResult` 是通用结果类型。自己的配置目录参数由游戏按需求设计，基础启动器不提供 `--config`。
 
-保留配置演示时，可参考 `examples/configured_game/main.rs`、`demo.rs` 与 `demo/`。它读取示例表、创建 Laser 场景，并在无窗口模式执行固定 13 tick 验收：
+保留配置演示时，可参考 `examples/configured_game/main.rs`、`demo.rs` 与 `demo/`。它读取示例表、创建 Laser 场景，并在无窗口模式执行固定 13 tick 验收。准备 Python 3.11+ 和[Luban 工具依赖](02-luban-toolchain.md#准备工具链与缓存)后，在仓库根目录运行以下命令。Windows 使用 `python`，Linux 和 macOS 使用 `python3`。
 
-```powershell
-pwsh -NoProfile -File tools/luban/setup.ps1
+```sh
+python tools/luban/setup.py
 cargo fetch --locked
-pwsh -NoProfile -File config/export.ps1
+python config/export.py
 cargo run --example configured_game
 cargo run --example configured_game -- --headless --config "./assets/config"
 cargo test --all-features --examples

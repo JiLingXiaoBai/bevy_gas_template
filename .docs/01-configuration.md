@@ -44,7 +44,7 @@ Catalog 构建保留原实现的失败原子性：克隆 UniqueNamePool、Gamepl
 输入为 `config/tables/`、`config/defines/`、`config/luban.conf` 和 `config/templates/`。
 手写逻辑位于 `src/config/`，不要写入生成目录。
 
-`config/export.ps1` 使用本项目的固定 Luban 5.0.0 工具，先暂存生成 Rust 和二进制，再编译本游戏的
+`config/export.py` 使用本项目的固定 Luban 5.0.0 工具，先暂存生成 Rust 和二进制，再编译本游戏的
 `gas-config` 校验程序。暂存 Cargo 清单把本地 GAS 路径转为绝对路径，仍引用同一份库源码，
 不复制库源码，根清单保持相对 path；如果以后选择 Git 依赖，暂存清单保留其 URL 与 rev。
 校验构建使用独立的 `target/config-export/`，与游戏的 `target/debug/` 隔离，避免临时工程的编译时路径污染正常游戏产物。首次需要编译这套校验依赖，后续导表复用它。清单生成与完整业务校验通过后，发布 `config/generated/` 和 `assets/config/`；失败按原流程回滚。
@@ -52,8 +52,7 @@ Catalog 构建保留原实现的失败原子性：克隆 UniqueNamePool、Gamepl
 
 新生成的 Rust 模块和数据始终配套。运行时默认读取 manifest
 并验证结构摘要与内容摘要；`--no-default-features` 关闭后只加载 .bytes。二进制资产由导表生成且 Git 忽略。
-当前导表支持 Windows x64；首次克隆后先准备同级 GAS，再执行
-`tools/luban/setup.ps1`，再运行 `cargo fetch --locked` 缓存 Rust 依赖，随后导表并 `cargo run --example configured_game` 运行配置演示；基础 `cargo run` 无需导表，日常导表保留 offline/locked 策略。
+首次克隆后准备同级 GAS 和 Python 3.11+。在仓库根目录依次运行 `python tools/luban/setup.py`、`cargo fetch --locked`、`python config/export.py`，然后用 `cargo run --example configured_game` 启动配置演示。Linux 和 macOS 将 `python` 换为 `python3`。基础程序可直接 `cargo run`，日常导表继续离线使用已锁定的 Cargo 依赖。
 
 ## 新增类型与字段
 

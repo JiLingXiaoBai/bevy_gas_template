@@ -75,18 +75,18 @@ rust-analyzer 无需额外启用 feature 即可分析运行时接口的定义与
 
 ## 日常使用
 
-当前导表支持 Windows x64；首次运行配置演示先准备同级 GAS 源码，再在新仓库根目录依次运行。基础 `cargo run` 不加载表格，无需完成这些导表步骤：
+首次运行配置演示先准备同级 GAS、Python 3.11+ 和[固定工具链](02-luban-toolchain.md#准备工具链与缓存)，再在仓库根目录依次运行下列命令。Windows 使用 `python`，Linux 和 macOS 使用 `python3`。基础 `cargo run` 可以直接启动。
 
-```powershell
-pwsh -NoProfile -File tools/luban/setup.ps1
+```sh
+python tools/luban/setup.py
 cargo fetch --locked
-pwsh -NoProfile -File config/export.ps1
+python config/export.py
 cargo run --example configured_game
 ```
 
 预览配置或执行无窗口验收：
 
-```powershell
+```sh
 cargo run --bin gas-config -- inspect assets/config 1001 3
 cargo run --example configured_game -- --headless
 ```
@@ -107,7 +107,7 @@ GAS 转换或 Rust 编译失败也会使导表返回非零退出码。
 两个目录的替换不是对并发读取者的瞬时切换，导表期间不要启动配置加载。
 
 不要将 Luban MCP 的原始 generate 输出直接作为可发布包。MCP 的 get_schema 和 validate
-适合查询表结构、定位 Excel 问题；完整发布入口始终为 export.ps1。
+适合查询表结构、定位 Excel 问题；完整发布入口始终为 export.py。
 Luban 的结构校验和 Rust 的玩法校验是连续两层，不能互相替代。
 
 ## Excel 表与引用
@@ -195,7 +195,7 @@ Flat 的 `base` 加 1，LinearLevel 的 `base` 加 1、`per_level` 不变；自�
 将 `Multiply` 改为 `MultiplyCompound`，幅度不变。数值配置必须把旧 Multiply 的编号 2 改为 4，
 把旧 DivideAdditive 的编号 4 改为 2；Override=3、AddFinal=5 不变。
 本仓库示例表已迁移，旧二进制不能与新代码混用。修改后必须运行
-`pwsh -NoProfile -File config/export.ps1`，同时生成匹配的 Rust 类型、二进制和 schema 清单，
+`python config/export.py`，同时生成匹配的 Rust 类型、二进制和 schema 清单，
 生成代码不得手工编辑。
 游戏自定义已有操作的聚合方式可以通过 executor 与 `Aggregator::modifiers(operation)` 只读迭代器实现，
 无需新增配置操作或修改 GAS；详见 [自定义聚合](10-template-usage-and-gas-internals.md#自定义聚合和执行后回调)。
@@ -329,8 +329,8 @@ SimulationPlugin::new(settings).with_additional_costs::<InventoryCosts>()
 
 修改表格后，在仓库根目录执行：
 
-```powershell
-pwsh -NoProfile -File config/export.ps1
+```sh
+python config/export.py
 cargo run --features config-validation --bin gas-config -- inspect assets/config 1002
 cargo test --test config_test configured_duplicate_costs_reach_the_inventory_provider_without_deduplication
 ```
@@ -356,7 +356,7 @@ cargo test --test config_test configured_duplicate_costs_reach_the_inventory_pro
    被映射到同一个 ID，应重新核对合计数量，因为它们现在属于同一种资源。
 3. 同步 Provider 的资源字典、匹配逻辑和错误字段，直接使用同一组 i32 ID；移除额外成本
    的名称池注册、转换及键缓存。库存按整数 ID 查询，列表顺序与重复项仍原样交给 Provider。
-4. 运行 `config/export.ps1` 完整重新导表，配套更新生成 Rust、全部 bytes 和 manifest。
+4. 运行 `config/export.py` 完整重新导表，配套更新生成 Rust、全部 bytes 和 manifest。
    旧字符串 resource 的二进制布局不兼容新的 i32 字段，不能仅替换 manifest；关闭清单校验
    也不提供旧包兼容。数量、整批检查、扣减和补偿协议保持不变。
 
@@ -374,7 +374,7 @@ cargo test --test config_test configured_duplicate_costs_reach_the_inventory_pro
    `config/tables/gas.ability_additional_cost.xlsx`。在 XML 中保留同名 `AbilityAdditionalCost`
    作为只有 resource:int、amount:long 的 Bean，供技能内联列表使用。
 4. `task_ids`、`modifier_ids` 及动作/修改器子表保持原有引用和顺序规则，不随成本内联调整。
-5. 运行 `pwsh -NoProfile -File config/export.ps1`，由生成器重新导出 Rust 模块和七表配置包。
+5. 运行 `python config/export.py`，由生成器重新导出 Rust 模块和七表配置包。
    旧的独立成本 bytes 不再部署；新生成代码、全部 `.bytes` 和 `manifest.json` 必须来自同次导表。
    旧包不能只换清单，迁移后继续验证预览、最小构建和 Provider 实际支付。
 
@@ -493,7 +493,7 @@ Bevy 的默认 feature 可能独立引入同名传递依赖，因此整个依赖
 
 本页配置源码属于游戏 `bevy_gas_template` 包，GAS 核心通过 Cargo 依赖提供。常规检查在仓库根目录执行：
 
-```powershell
+```sh
 cargo fmt
 cargo clippy --all-targets --all-features -- -D warnings
 cargo test

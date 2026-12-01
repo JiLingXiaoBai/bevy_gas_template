@@ -58,7 +58,7 @@ workspace/
 `src/main.rs` 选择 Bevy 运行环境，安装共享 `SimulationPlugin` 和空业务入口 `GamePlugin`。
 它不加载配置、不创建演示实体或相机。默认 feature 开启窗口时，`cargo run` 打开空窗口，关闭窗口退出；未开启 `windowed` 时自动持续无窗口运行。基础启动无需先安装 Luban 或导出二进制配置。
 
-```powershell
+```sh
 cargo run
 cargo run -- --headless
 cargo run --no-default-features -- --ticks 20
@@ -77,30 +77,30 @@ cargo run -- --headless --ticks 120 --tick-hz 60 --seed 42
 ## 配置技能演示
 
 `examples/configured_game/` 提供可删除的 Laser 演示，窗口、无窗口验收与演示测试均在该目录中。
-当前导表流程支持 **Windows x64**，需要 Git、PowerShell 7.2+、系统 .NET Runtime 8+ 和 PATH 中的 7-Zip；其他平台尚未提供对应的 Luban 安装与导表流程。
+导表工具使用 Python 3.11+ 标准库，需要 Git、系统 .NET Runtime 8+ 和可从 PATH 调用的 7-Zip（`7zz`、`7z` 或 `7za`）。各平台还需准备 Rust 和本机 Bevy 构建环境。
 
-首次演示运行前，在仓库根目录执行：
+首次运行配置演示时，在仓库根目录执行以下命令。Windows 示例使用 `python`。Linux 和 macOS 使用 `python3 tools/luban/setup.py` 和 `python3 config/export.py`，Cargo 命令相同。Linux 和 macOS 的完整导表与演示仍待对应平台实机验收。
 
-```powershell
-pwsh -NoProfile -File tools/luban/setup.ps1
+```sh
+python tools/luban/setup.py
 cargo fetch --locked
-pwsh -NoProfile -File config/export.ps1
+python config/export.py
 cargo run --example configured_game
 ```
 
 窗口中按 Space 释放配置技能。伤害、消耗、冷却和技能时间线来自本项目 Excel。
 无窗口演示固定执行 13 个 tick 并验收结果：
 
-```powershell
+```sh
 cargo run --example configured_game -- --headless
 cargo run --no-default-features --features config-validation --example configured_game -- --headless
 ```
 
-初始目标生命 500、施法者法力 100；5 级技能完成后目标生命 320、法力 80、活跃技能为 0。验收失败返回非零退出码。若 RUST_LOG 隐藏了信息日志，可先设置 `$env:RUST_LOG = "info"`。
+初始目标生命 500、施法者法力 100；5 级技能完成后目标生命 320、法力 80、活跃技能为 0。验收失败返回非零退出码。若 `RUST_LOG` 隐藏了信息日志，PowerShell 可执行 `$env:RUST_LOG = "info"`，Bash 或 Zsh 可执行 `export RUST_LOG=info`。
 
 演示默认从编译时工程根目录的 `assets/config/` 加载数据，不依赖启动时工作目录；部署后可指定目录：
 
-```powershell
+```sh
 cargo run --example configured_game -- --config "./assets/config"
 cargo run --example configured_game -- --headless --config "./assets/config"
 ```
@@ -110,8 +110,8 @@ cargo run --example configured_game -- --headless --config "./assets/config"
 ## 修改配置
 
 1. 编辑 `config/tables/` 的 Excel；表登记、枚举与内联成本 Bean 位于 `config/defines/gas.xml`。
-2. 运行 `pwsh -NoProfile -File config/export.ps1`。
-3. 验证自己的游戏加载流程；保留演示时，可运行 `cargo run --example configured_game -- --headless` 或窗口演示。
+2. Windows 运行 `python config/export.py`，Linux 或 macOS 运行 `python3 config/export.py`。
+3. 运行 `cargo run --bin gas-config -- validate-config assets/config` 复核七表配置包。保留演示时再运行 `cargo run --example configured_game -- --headless` 验证实际技能行为。
 
 导表在临时项目中生成、编译并校验配置，全部通过才发布到 `config/generated/` 和 `assets/config/`。暂存 Cargo.toml 将本地 GAS 路径转为绝对路径，仍使用同一份库源码；构建使用独立的 `target/config-export/`。脚本按存在性复制 examples/tests，删除这些目录不影响导表流程。
 
@@ -122,7 +122,7 @@ resource 和固定整数 amount，例如 `5001,1;5002,3`。顺序与重复项保
 
 生成代码与 `.bytes` 必须来自同一次导表；不要手动编辑生成 Rust 或 manifest。配置校验工具可独立使用：
 
-```powershell
+```sh
 cargo run --bin gas-config -- inspect assets/config 1001 5
 cargo run --bin gas-config -- validate-config assets/config
 ```
@@ -141,7 +141,7 @@ cargo run --bin gas-config -- validate-config assets/config
 
 以下示例不依赖导表产物，保留 examples 时可运行：
 
-```powershell
+```sh
 cargo run --no-default-features --example logical_position_targeting
 cargo run --no-default-features --example ability_input_bindings
 cargo run --no-default-features --example multi_unit_commands
@@ -155,7 +155,7 @@ cargo run --no-default-features --example charged_ability
 
 基础程序和可复用模块：
 
-```powershell
+```sh
 cargo fmt
 cargo clippy --all-targets --all-features -- -D warnings
 cargo test
@@ -169,7 +169,7 @@ cargo run --no-default-features -- --ticks 3
 
 保留 examples 时，还需导出配置后执行演示验收与示例测试。`cargo test` 不代替显式运行示例测试：
 
-```powershell
+```sh
 cargo test --all-features --examples
 cargo test --no-default-features --examples
 cargo run --example configured_game -- --headless

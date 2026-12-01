@@ -3,7 +3,7 @@
 ## 当前范围
 
 项目在 `config/` 维护 XML 定义与 Excel 数据，在 `tools/luban/` 固定 Luban、Luban.Agent 与 Luban.Mcp 工具链。
-日常通过 `config/export.ps1` 将配置导出为 Rust 代码和二进制数据；工具缓存与配置源文件分开存放。
+日常通过 `config/export.py` 将配置导出为 Rust 代码和二进制数据；工具缓存与配置源文件分开存放。
 Codex 通过 Luban.Mcp 查询表结构、校验和生成配置；Luban.Agent 保留为 MCP 的查询与校验后端。
 当前配置包含七张 GAS 表，提供真实 Excel 配置包。
 Safe Rust 解码、生成类型和 GAS 适配代码位于游戏 `bevy_gas_template` 包的 `config` 模块，始终参与编译；
@@ -26,7 +26,7 @@ Safe Rust 解码、生成类型和 GAS 适配代码位于游戏 `bevy_gas_templa
 | `config/tables/`                        | 七张 `gas.*.xlsx` 数据表                                                           | 提交           |
 | `config/defines/gas.xml`、`builtin.xml` | GAS 表登记、枚举、内联 Bean 及 Luban 内置定义                                                  | 提交           |
 | `config/luban.conf`                     | 输入目录、定义文件和导出目标                                                       | 提交           |
-| `config/export.ps1`                     | 项目导表入口，暂存生成、编译、玩法校验后发布                                       | 提交           |
+| `config/export.py`                     | 项目导表入口，暂存生成、编译、玩法校验后发布                                       | 提交           |
 | `config/templates/rust-bin/`            | 项目维护的 Rust Result 解码模板                                                    | 提交           |
 | `src/config.rs`、`src/config/`          | 提供二进制读取、解码和 GAS 编译；包校验、完整业务校验及离线工具默认随 feature 启用 | 提交           |
 | `src/bin/gas_config.rs`                 | 由 `config-validation` 启用的 CLI                                                  | 提交           |
@@ -38,17 +38,17 @@ Safe Rust 解码、生成类型和 GAS 适配代码位于游戏 `bevy_gas_templa
 | `assets/config/`                           | 七张 GAS 表的二进制数据及 `manifest.json`                                          | 忽略，导表生成 |
 | `tools/luban/.cache/`                   | 三种 Luban 工具的下载归档、已安装工具及临时验证产物                                | 忽略           |
 
-首次使用需要 Windows x64 与本页列出的工具；先另行准备同级 GAS 源码，再依次准备工具链与锁定的其他 Cargo 依赖，随后导表运行配置演示。基础程序无需 Luban 或导表，直接 `cargo run`；以下演示命令在新仓库根目录执行：
+先准备同级 GAS 源码、Python 3.11+ 和本页列出的本机工具。Windows 在仓库根目录执行下列命令，Linux 和 macOS 使用 `python3` 替换 `python`。基础程序直接使用 `cargo run`，配置演示需要先生成 `assets/config/` 中的七表数据。
 
-```powershell
-pwsh -NoProfile -File tools/luban/setup.ps1
+```sh
+python tools/luban/setup.py
 cargo fetch --locked
-pwsh -NoProfile -File config/export.ps1
+python config/export.py
 cargo run --example configured_game
 ```
 
-之后修改 Excel 或定义文件，只需重新执行 `config/export.ps1`。
-该入口根据脚本自身位置解析路径，向 `tools/luban/run.ps1` 传递配置入口及输出目录的绝对路径，
+之后修改 Excel 或定义文件，只需重新执行 `config/export.py`。
+该入口根据脚本自身位置解析路径，向 `tools/luban/run.py` 传递配置入口及输出目录的绝对路径，
 不会受到调用者当前工作目录影响；初始入口不提供路径或生成参数覆盖选项。
 生成参数固定为 `-t all -c rust-bin -d bin --strict`，并使用 `config/templates/` 自定义模板。
 脚本先暂存生成结果并提取 Rust 模块，再复制游戏的 `src/`、`Cargo.toml`、`Cargo.lock`、
@@ -95,7 +95,7 @@ Cargo 的 `target/` 构建缓存、`assets/config/` 和工具 `.cache/` 均由 G
 - `MiniTemplate/Defines/builtin.xml` 原样复制到 `config/defines/`；
 - 上游 MIT 许可证保留为 [`config/LICENSE.Luban`](../config/LICENSE.Luban)。
 
-`config/luban.conf` 与 `config/export.ps1` 是本项目的入口，目录约定在本页维护。
+`config/luban.conf` 与 `config/export.py` 是本项目的入口，目录约定在本页维护。
 这些示例提供最初起点；当前定义文件维护 GAS 表与枚举，导出包不再包含 demo 数据或类型。
 
 ## 固定版本与运行时要求
@@ -108,7 +108,7 @@ Cargo 的 `target/` 构建缓存、`assets/config/` 和工具 `.cache/` 均由 G
 | Luban             | `5.0.0`，源码提交 `52d329fb93be79810ed090f489ba4bf3821c4e4c`              |
 | Luban.Agent       | `5.0.0`，与 Luban 相同源码提交，独立发行包与 SHA-256                      |
 | Luban.Mcp         | 发行版本 `5.0.0`，与 Luban 相同源码提交，独立发行包与 SHA-256             |
-| 本机 .NET Runtime | PATH 中第一个 `dotnet.exe` 可用的 `Microsoft.NETCore.App >= 8.0.0` 正式版 |
+| 本机 .NET Runtime | PATH 中第一个 `dotnet` 可用的 `Microsoft.NETCore.App >= 8.0.0` 正式版 |
 
 锁文件的 `luban`、`agent` 和 `mcp` 分别记录三个发行包的固定 URL、安装路径及 GitHub 官方
 release asset 的 SHA-256 校验值；三者使用同一发行版本。
@@ -127,25 +127,24 @@ Luban.Mcp 的上游 DLL 产品版本为 `1.0.0+52d329fb93be79810ed090f489ba4bf38
 
 | 文件                                                      | 职责                                                                         | 使用时机                               |
 | --------------------------------------------------------- | ---------------------------------------------------------------------------- | -------------------------------------- |
-| [`config/export.ps1`](../config/export.ps1)               | 暂存生成、编译、完整校验和发布，并负责子进程退出码、受限路径操作和双目录回滚 | 日常导表                               |
-| [`setup.ps1`](../tools/luban/setup.ps1)                   | 检查本机运行时，下载、校验并安装三种工具，验证版本与 Agent 能力查询          | 首次使用、清理缓存后或升级工具时       |
-| [`run.ps1`](../tools/luban/run.ps1)                       | 使用本机运行时启动 Luban，传递参数并保留退出码                               | 由项目入口调用，也可手动查询帮助或诊断 |
-| [`mcp.ps1`](../tools/luban/mcp.ps1)                       | 启动固定版本的 Luban.Mcp stdio 服务，为其指定 Luban 与 Agent DLL             | 由 Codex MCP 客户端启动                |
-| [`resolve-dotnet.ps1`](../tools/luban/resolve-dotnet.ps1) | 从 PATH 查找 dotnet，检查最低运行时版本，返回可执行文件路径                  | 由工具脚本共用，通常无需手动执行       |
+| [`config/export.py`](../config/export.py)               | 暂存生成、编译、完整校验和发布，并负责子进程退出码、受限路径操作和双目录回滚 | 日常导表                               |
+| [`setup.py`](../tools/luban/setup.py)                   | 检查本机运行时，下载、校验并安装三种工具，验证版本与 Agent 能力查询          | 首次使用、清理缓存后或升级工具时       |
+| [`run.py`](../tools/luban/run.py)                       | 使用本机运行时启动 Luban，传递参数并保留退出码                               | 由项目入口调用，也可手动查询帮助或诊断 |
+| [`mcp.py`](../tools/luban/mcp.py)                       | 启动固定版本的 Luban.Mcp stdio 服务，为其指定 Luban 与 Agent DLL             | 由 Codex MCP 客户端启动                |
+| [`resolve_dotnet.py`](../tools/luban/resolve_dotnet.py) | 从 PATH 查找 dotnet，检查最低运行时版本，返回可执行文件路径                  | 由工具脚本共用，通常无需手动执行       |
 
 ## 准备工具链与缓存
 
-当前准备脚本支持 Windows x64，需要 PowerShell 7.2 或更高版本、PATH 中可调用的
-`dotnet.exe`，以及 `7z.exe` 或 `7za.exe`。7-Zip 仅用于解压官方 `.7z` 发行包。
+准备脚本使用 Python 3.11+ 标准库。请将本机 `dotnet` 和 7-Zip（`7zz`、`7z` 或 `7za`）加入 PATH。首次安装时由 7-Zip 解压官方 `.7z` 发行包。
 该 dotnet 的运行时列表必须包含至少一个 `Microsoft.NETCore.App >= 8.0.0` 正式版，
 `8.x`、`9.x`、`10.x` 及后续正式版均满足要求。可先执行：
 
-```powershell
+```sh
 dotnet --list-runtimes
 ```
 
-`setup.ps1`、`run.ps1` 和 `mcp.ps1` 共用 [`resolve-dotnet.ps1`](../tools/luban/resolve-dotnet.ps1)，
-从 PATH 定位第一个 `dotnet.exe`，并检查它列出的框架名称、正式版版本号和最低版本。
+`setup.py`、`run.py` 和 `mcp.py` 共用 [`resolve_dotnet.py`](../tools/luban/resolve_dotnet.py)，
+从 PATH 定位第一个 `dotnet`，并检查它列出的框架名称、正式版版本号和最低版本。
 找不到命令、无法列出运行时或缺少满足要求的运行时时会明确报错，
 需要安装运行时或调整 PATH 选择正确的 dotnet。
 检查依据是 `dotnet --list-runtimes`，不是 `dotnet --version` 输出的 SDK 版本；
@@ -167,14 +166,14 @@ dotnet --list-runtimes
 
 ## 使用固定生成器进行诊断
 
-```powershell
-pwsh -NoProfile -File tools/luban/run.ps1 --version
-pwsh -NoProfile -File tools/luban/run.ps1 --help
+```sh
+python tools/luban/run.py --version
+python tools/luban/run.py --help
 ```
 
-`run.ps1` 将参数逐项传递给固定的 Luban，并保留调用者工作目录与生成器退出码。
+`run.py` 将参数逐项传递给固定的 Luban，并保留调用者工作目录与生成器退出码。
 直接调用时，`--conf` 和输出路径的相对路径均相对于当前工作目录解析；
-日常使用 `config/export.ps1` 即可避免手动处理这些路径。
+日常使用 `config/export.py` 即可避免手动处理这些路径。
 启动器调用已检查的本机 dotnet，使用 `exec --roll-forward LatestMajor`。
 以上游原版运行时配置中的 `8.0.0` 为起点，默认选择满足要求的最高正式版运行时。
 准备脚本的版本查询使用相同参数；脚本不覆盖 `DOTNET_ROOT`。
@@ -186,11 +185,9 @@ Luban 5.0.0 的 `--version` / `--help` 会通过 stderr 输出并返回退出码
 ## 在 Codex 中使用 Luban MCP
 
 项目的 [`.codex/config.toml`](../.codex/config.toml) 注册 `luban` MCP 服务。
-Codex 加载该项目配置后，通过 `pwsh` 启动 [`mcp.ps1`](../tools/luban/mcp.ps1)，
-使用 stdin/stdout 传输 MCP 消息。该脚本是服务入口，不是交互式查表命令，无需日常手动启动。
-连接配置通过 `git rev-parse --show-toplevel` 定位仓库根目录，因此从仓库子目录启动也能找到服务入口。
+项目默认用 `command = "python"` 启动 Python 3.11+，再通过 `git rev-parse --show-toplevel` 从当前目录定位仓库并启动 `tools/luban/mcp.py`。如果 Linux 或 macOS 只提供 `python3`，把同一条目中的 `command` 改为 `"python3"` 或解释器的绝对路径，保留 `args`。Codex 通过 stdin/stdout 与服务通信，从仓库子目录启动也能定位入口。
 
-首次使用先执行 `setup.ps1`，并在 Codex 中信任本项目，以允许加载项目级配置。
+首次使用先运行 `python tools/luban/setup.py`（Linux/macOS 使用 `python3`），并在 Codex 中信任本项目，以允许加载项目级配置。
 配置保存后，已有会话可能需要重启 MCP 服务或重新打开任务才能加载；
 应以 Codex 显示 `luban` 服务及其工具可用为准。
 
@@ -213,12 +210,12 @@ MCP 工具响应的文本内容为 JSON；外层 `ok`、`exitCode` 表示执行�
 `report` 保存工具报告，`stderr`、`stdout` 保留进程输出。
 Agent 的结构化查询数据位于 `report.result`，自动化调用应检查状态并读取报告中的诊断。
 
-`mcp.ps1` 为服务设置 `LUBAN_AGENT_DLL` 和 `LUBAN_DLL`，分别指向缓存中的固定入口。
+`mcp.py` 为服务设置 `LUBAN_AGENT_DLL` 和 `LUBAN_DLL`，分别指向缓存中的固定入口。
 MCP 调用 Agent 完成查询与校验，调用 Luban 完成生成；因此 Agent 安装包仍需保留。
 启动器复用本机 .NET 检查，并向服务及其子进程设置 `DOTNET_ROLL_FORWARD=LatestMajor`，
 使下游调用继续遵循本机 Runtime 8+ 的约定。MCP 和 Agent 均用于开发阶段，不参与游戏运行时。
 
-日常严格导表使用 `config/export.ps1`。MCP 查询和校验不会更新生成产物。
+日常严格导表使用 `config/export.py`。MCP 查询和校验不会更新生成产物。
 MCP 的原始 `generate` 仅用于诊断，不能替代 Rust 编译、包清单和玩法校验；
 需要直接生成时输出到缓存目录，例如：
 
@@ -265,9 +262,9 @@ Git blob，与工具链 v5.0.0 的提交 `52d329fb93be79810ed090f489ba4bf3821c4e
   结构查询结果位于 `report.result`。不要假设存在 `search_docs` 或改单元格的 MCP 工具。
 - Excel 文件的实际读取和编辑仍由电子表格工具完成；skill 提供规则，MCP 提供结构查询、
   校验和生成。只改数值时保留已有类型、主键、分组、样式和非目标单元格。
-- 日常生成使用 `pwsh -NoProfile -File config/export.ps1`，保持 `all + rust-bin + bin + --strict`。
+- 日常生成使用 `python config/export.py`，保持 `all + rust-bin + bin + --strict`。
   上游 `gen.bat`、`gen.sh`、直接启动 DLL 的命令需要替换为本项目入口；诊断优先使用原生 MCP，
-  需要生成器 CLI 时使用 `tools/luban/run.ps1`。Agent 保留为 MCP 后端，无需恢复 `agent.ps1`。
+  需要生成器 CLI 时使用 `tools/luban/run.py`。Agent 保留为 MCP 后端，通过该服务调用 Agent 即可。
   使用 MCP `generate` 时仅写诊断缓存，正式发布走完整导表入口。生成产物规则见本页“配置路径与日常导表”。
 - 上游 Schema 的继承/多态建议只用于评估配置表达方式；运行时仍遵循 Bevy ECS、
   Component/Resource/System 与现有 GAS 架构，不据此改造为 OOP。`luban-runtime-load` 的
@@ -291,6 +288,8 @@ Codex 会从项目 `.agents/skills/` 发现 skill 的名称和描述，在任务
 升级时对比上游规则与固定工具链的兼容性，保留本地项目说明，并更新本节来源记录。
 
 ## 工具验证与运行时接入
+
+2026-12-01 在 Windows x64 上使用 Python 3.13.14 和 .NET Runtime 10.0.9 验证了 Python 入口。从三个锁定归档在空目录安装、再次复用缓存，均通过版本与能力校验。从仓库子目录按项目 MCP 配置启动服务，查询模板表结构并校验 `config/luban.conf` 成功。重新导出的七份表数据、一份清单和两个 Rust 模块均与迁移前逐字节一致。临时目录中的中断测试覆盖了发布两份新目录、替换两份旧目录时的每次改名，原状态均可恢复。Linux 和 macOS 尚待原生环境验收。
 
 以下保留额外消耗内联之前的工具链验证记录，不代表本次 Schema 已自动重验。本模板工具链曾使用自己的锁文件、下载归档和缓存通过 setup 校验：Luban、Agent、MCP
 版本正确，Agent capabilities 可用。目录改名后，已从 src/ 子目录按 .codex/config.toml 的
@@ -324,7 +323,7 @@ Luban.Mcp 5.0.0 已在本机 .NET `10.0.9` 下通过真实 stdio 握手、工具
 升级工具链时，核对 Luban、Luban.Agent 与 Luban.Mcp 的版本、源码提交、现有配置兼容性和需要的
 .NET 运行时；同步更新锁文件中的三个固定版本、URL 与校验值，并核对 Mcp 的程序集版本。
 重新执行准备、MCP 查询与校验，以及项目导表验证，确认工具间对配置结构的解释一致。
-`config/` 中已复制的输入不会被 `setup.ps1` 自动更新；如需引用新的上游示例，
+`config/` 中已复制的输入不会被 `setup.py` 自动更新；如需引用新的上游示例，
 应单独合并所需变更，并维护本页的来源记录和 `config/LICENSE.Luban`。
 本机运行时升级补丁或主版本时，只要正式版仍满足 `>= 8.0.0`，就不需要修改锁文件；
 建议升级后重新执行准备及导表。

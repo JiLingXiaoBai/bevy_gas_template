@@ -121,14 +121,14 @@ workspace/
 
 在模板或游戏仓库根目录执行：
 
-```powershell
+```sh
 cargo fetch --locked
 cargo run
 ```
 
 默认打开空窗口。主程序已经安装 `SimulationPlugin` 和空的 `GamePlugin`，但没有加载 Excel、创建角色或相机。空窗口是预期行为，基础启动也不要求安装 Luban。
 
-```powershell
+```sh
 cargo run -- --headless --ticks 3
 cargo run --no-default-features -- --ticks 20
 cargo run -- --headless --ticks 120 --tick-hz 60 --seed 42
@@ -147,18 +147,18 @@ cargo run -- --headless --ticks 120 --tick-hz 60 --seed 42
 
 ### 运行配置技能演示
 
-当前 Luban 安装与导表脚本支持 Windows x64，需要 Git、PowerShell 7.2+、系统 .NET Runtime 8+ 和 PATH 中的 7-Zip。
+Luban 安装与导表需要 Python 3.11+、Git、系统 .NET Runtime 8+、PATH 中的 7-Zip（`7zz`、`7z` 或 `7za`）和本机 Rust 开发环境。下面的命令从仓库根目录执行。Windows 使用 `python`，Linux 和 macOS 使用 `python3`，例如 `python3 config/export.py`。
 
-```powershell
-pwsh -NoProfile -File tools/luban/setup.ps1
+```sh
+python tools/luban/setup.py
 cargo fetch --locked
-pwsh -NoProfile -File config/export.ps1
+python config/export.py
 cargo run --example configured_game
 ```
 
 窗口演示按 Space 释放 Laser。无窗口验收：
 
-```powershell
+```sh
 cargo run --example configured_game -- --headless
 cargo run --no-default-features --features config-validation --example configured_game -- --headless
 cargo run --example configured_game -- --headless --config "./assets/config"
@@ -172,7 +172,7 @@ cargo run --example configured_game -- --headless --config "./assets/config"
 
 以下命令在模板仓库执行，不需要导表：
 
-```powershell
+```sh
 cargo run --no-default-features --example logical_position_targeting
 cargo run --no-default-features --example ability_input_bindings
 cargo run --no-default-features --example multi_unit_commands
@@ -181,7 +181,7 @@ cargo run --no-default-features --example charged_ability
 
 在 GAS 仓库还可运行：
 
-```powershell
+```sh
 cargo run --example ability_effect_flow
 cargo run --example tag_registration
 cargo run --example inventory_bomb
@@ -408,7 +408,7 @@ Excel + XML + Rust generation templates
   -> grant_ability on each actor
 ```
 
-统一发布入口是 `config/export.ps1`。它在暂存工程中编译候选生成代码，使用实际配置编译器读取、校验新二进制，全部通过后才发布。生成 Rust、七个 `.bytes` 和 manifest 必须配套；不要手工修改生成代码或只重写 manifest 来绕过失败。
+统一发布入口是 `config/export.py`。它在暂存工程中编译候选生成代码，使用实际配置编译器读取、校验新二进制，全部通过后才发布。生成 Rust、七个 `.bytes` 和 manifest 必须配套；不要手工修改生成代码或只重写 manifest 来绕过失败。
 
 导表期间不要并发启动读取配置：两个输出目录的替换不是对所有读者同时可见的瞬时切换。基础启动程序不读表，不受这一运行时配置读取限制影响。
 
@@ -445,7 +445,7 @@ World 必须先安装 GAS。`compile_catalog` 先准备引用、公式和时间�
 
 `validate_tables` 不读取现有 World 的注册表，无法发现已有注册容量或同名区域/继承冲突；最终还须 `compile_catalog`。预览函数本身已验证表，不必在每次预览前重复调用 validate_tables。
 
-清单生成不会解码数据或证明玩法合法，完整导表还要读取并编译验证。`gas-config write-manifest <directory>` 是导表工具步骤，不是修复损坏发布包的捷径；日常仍运行 `config/export.ps1`。
+清单生成不会解码数据或证明玩法合法，完整导表还要读取并编译验证。`gas-config write-manifest <directory>` 是导表工具步骤，不是修复损坏发布包的捷径；日常仍运行 `config/export.py`。
 
 ### 校验边界
 
@@ -1820,7 +1820,7 @@ GAS Random 常用 `random_range`、`random_bool`，直接调用者必须传入�
 
 基础检查在模板仓库执行：
 
-```powershell
+```sh
 cargo fmt
 cargo clippy --all-targets --all-features -- -D warnings
 cargo test
@@ -1834,8 +1834,8 @@ cargo run --no-default-features -- --ticks 3
 
 修改配置、Schema 或生成模板后，先完整导表。保留示例时再执行：
 
-```powershell
-pwsh -NoProfile -File config/export.ps1
+```sh
+python config/export.py
 cargo run --bin gas-config -- validate-config assets/config
 cargo run --bin gas-config -- inspect assets/config 1001 5
 cargo test --all-features --examples
@@ -1872,7 +1872,7 @@ cargo run --example configured_game -- --headless
 | 模板开始新游戏 | [起步指南](09-starting-a-game.md)、[GamePlugin](../src/game/plugin.rs) |
 | 共享模拟 | [插件组合](07-architecture-and-composition.md)、[SimulationPlugin](../src/application/simulation/plugin.rs) |
 | 配置所有权与制作 | [配置所有权](01-configuration.md)、[Excel 规则](03-gas-configuration.md)、[配置门面](../src/config.rs) |
-| Luban 工具维护 | [工具链](02-luban-toolchain.md)、[导表入口](../config/export.ps1) |
+| Luban 工具维护 | [工具链](02-luban-toolchain.md)、[导表入口](../config/export.py) |
 | 依赖和模板维护 | [依赖指南](04-template-and-dependencies.md) |
 | 输入 命令 空间 | [输入](06-input-and-spatial-random.md)、[命令](08-game-commands.md)、[索敌](05-spatial-targeting.md) |
 | GAS 公共 API | [总览](../../bevy_gas/.docs/01-overview.md)、[速查表](../../bevy_gas/.docs/11-api-quick-reference.md)、[领域门面](../../bevy_gas/src/gas.rs) |

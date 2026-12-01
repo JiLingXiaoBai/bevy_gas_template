@@ -4,3 +4,5 @@ target/
 /config/bin/
 /assets/config/*
 !/assets/config/.gitkeep
+
+__pycache__/

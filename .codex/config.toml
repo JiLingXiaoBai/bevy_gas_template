@@ -1,7 +1,7 @@
 [mcp_servers.luban]
-command = "pwsh"
+command = "python"
 # Resolve the game repository root even when the client starts from a subdirectory.
-args = ["-NoProfile", "-Command", "& (Join-Path (git rev-parse --show-toplevel) 'tools/luban/mcp.ps1')"]
+args = ["-c", "import os, runpy, subprocess, sys; from pathlib import Path; root = Path(os.fsdecode(subprocess.check_output(['git', 'rev-parse', '--show-toplevel']).splitlines()[0])); directory = root / 'tools/luban'; sys.path.insert(0, str(directory)); runpy.run_path(str(directory / 'mcp.py'), run_name='__main__')"]
 startup_timeout_sec = 30
 tool_timeout_sec = 120
 # SearchDocs requires a separate local upstream documentation checkout.

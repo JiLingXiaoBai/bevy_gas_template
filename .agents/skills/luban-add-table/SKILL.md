@@ -11,7 +11,7 @@ Configuration code belongs to `bevy_gas_template::config`; the `bevy_gas` depend
 Use this game's `tools/luban/` and local `.cache/`; published binary data belongs in `assets/config/`.
 In this repository, create Excel data in `config/tables/` and register GAS tables in `config/defines/gas.xml`.
 Keep row fields in the data workbook headers; do not recreate `__tables__.xlsx`, `__beans__.xlsx`, or `__enums__.xlsx`.
-Use `config/export.ps1` to regenerate after registration.
+Regenerate after registration with Python 3.11+ from the repository root. On Windows run `python config/export.py`. On Linux or macOS run `python3 config/export.py`.
 
 # Luban: 加一张表
 

@@ -181,6 +181,6 @@ Profiling，不能仅凭总均值推断复杂度或跨机器表现。
 
 2026-11-05 实际验证：cargo fmt、fmt --all --check、fetch --locked、全目标全 feature Clippy、cargo test、cargo test --all-features、cargo build、两种 feature 的 3 tick 启动，以及无默认 feature Clippy/test 全部通过。默认/全 feature 各 93 项测试通过，无默认 feature 88 项通过；各 2 项性能基准 ignored。
 
-config/export.ps1 完成真实导表、隔离编译和数据校验，生成代码没有新增差异。导表后全 feature / 无默认 feature 的示例测试分别 8 / 9 项通过，configured_game --headless 成功退出。新增两项任务适配测试；配置示例补齐命令取消结果。空间维度修正后保留八份通用文件，与游戏项目逐文件内容比对一致。检查使用进程级 CARGO_BUILD_JOBS=1，没有改动依赖或持久构建配置；没有人工窗口/声卡验收。
+当时的导表脚本完成真实导表、隔离编译和数据校验，生成代码没有新增差异。现行命令见 [Luban 工具链](02-luban-toolchain.md#配置路径与日常导表)。导表后全 feature / 无默认 feature 的示例测试分别 8 / 9 项通过，configured_game --headless 成功退出。新增两项任务适配测试；配置示例补齐命令取消结果。空间维度修正后保留八份通用文件，与游戏项目逐文件内容比对一致。检查使用进程级 CARGO_BUILD_JOBS=1，没有改动依赖或持久构建配置；没有人工窗口/声卡验收。
 
 同日移除 2D 几何后，重新执行上述完整矩阵、真实导表与示例，全部通过，模板测试数量不变。任务接入测试通过阶段更新编号验证执行顺序，几何测试已随实现归回游戏；记录位于系统临时目录 codex-ability-task-checks/bevy_gas_template/dimension-results.json。

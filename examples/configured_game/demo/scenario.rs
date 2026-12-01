@@ -47,8 +47,9 @@ impl LaserScenario {
 
 pub(super) fn initialize_scenario(world: &mut World, directory: &Path) -> GameResult<()> {
     let tables = load_tables(directory).map_err(|error| {
+        let python = if cfg!(windows) { "python" } else { "python3" };
         format!(
-            "Could not load game configuration from '{}': {error}. Run config/export.ps1 in the game project to generate assets/config, or pass --config <directory>.",
+            "Could not load game configuration from '{}': {error}. Run `{python} config/export.py` from the project root to generate assets/config, or pass --config <directory>.",
             directory.display()
         )
     })?;
